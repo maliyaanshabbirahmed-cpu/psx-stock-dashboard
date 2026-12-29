@@ -1,6 +1,6 @@
-"""Plotly chart builders for PSX stocks.
+"""Plotly chart builders for PSX Finance Market Terminal.
 
-Each function takes a DataFrame and returns a plotly.graph_objects.Figure.
+Each function takes a DataFrame (or dict of DataFrames) and returns a Figure.
 No network calls, no Streamlit UI.
 """
 
@@ -9,25 +9,35 @@ from __future__ import annotations
 import pandas as pd
 import plotly.graph_objects as go
 
-BG_PLOT = "#0f192b"
-GRID_COLOR = "rgba(148, 168, 199, 0.14)"
-TEXT_COLOR = "#e8eef7"
-BLUE_CLOSE = "#38bdf8"
-AMBER_SMA20 = "#f59e0b"
-PURPLE_SMA50 = "#a78bfa"
-GREEN_UP = "#22c55e"
-RED_DOWN = "#ef4444"
+BG_CARD = "#0c1210"
+GRID_COLOR = "rgba(131, 148, 141, 0.12)"
+TEXT_PRIMARY = "#edf4f0"
+TEXT_MUTED = "#83948d"
+EMERALD = "#22c55e"
+EMERALD_FILL = "rgba(34, 197, 94, 0.08)"
+SKY_SMA20 = "#38bdf8"
+AMBER_SMA50 = "#f59e0b"
+LOSS_RED = "#ef4444"
+
+COMPARE_COLORS = ["#22c55e", "#38bdf8", "#f59e0b", "#a78bfa", "#fb7185", "#14b8a6", "#facc15"]
 
 
-def _apply_dark_layout(fig: go.Figure, title: str, yaxis_title: str, height: int = 380, hide_weekends: bool = True) -> go.Figure:
+def _apply_terminal_layout(
+    fig: go.Figure,
+    title: str,
+    yaxis_title: str,
+    height: int = 360,
+    hide_weekends: bool = True,
+    show_rangeslider: bool = False,
+) -> go.Figure:
     fig.update_layout(
         template="plotly_dark",
-        title=dict(text=title, font=dict(size=15, color=TEXT_COLOR)),
-        paper_bgcolor=BG_PLOT,
-        plot_bgcolor=BG_PLOT,
-        font=dict(color=TEXT_COLOR),
+        title=dict(text=title, font=dict(size=14, color=TEXT_PRIMARY), x=0.01),
+        paper_bgcolor=BG_CARD,
+        plot_bgcolor=BG_CARD,
+        font=dict(color=TEXT_MUTED, size=11),
         height=height,
-        margin=dict(l=48, r=24, t=48, b=36),
+        margin=dict(l=48, r=20, t=46, b=36),
         hovermode="x unified",
         legend=dict(
             orientation="h",
@@ -36,16 +46,25 @@ def _apply_dark_layout(fig: go.Figure, title: str, yaxis_title: str, height: int
             xanchor="right",
             x=1.0,
             bgcolor="rgba(0,0,0,0)",
+            font=dict(size=11, color=TEXT_MUTED),
         ),
         xaxis=dict(
-            showgrid=True,
-            gridcolor=GRID_COLOR,
-            rangeslider=dict(visible=False),
+            showgrid=False,
+            zeroline=False,
+            rangeslider=dict(
+                visible=show_rangeslider,
+                thickness=0.06,
+                bgcolor="rgba(16, 185, 129, 0.14)",
+                bordercolor="rgba(16, 185, 129, 0.35)",
+                borderwidth=1,
+            ),
         ),
         yaxis=dict(
             title=yaxis_title,
             showgrid=True,
             gridcolor=GRID_COLOR,
+            zeroline=False,
+            side="right",
         ),
     )
     if hide_weekends:
@@ -54,7 +73,7 @@ def _apply_dark_layout(fig: go.Figure, title: str, yaxis_title: str, height: int
 
 
 def build_close_sma_chart(df: pd.DataFrame, symbol: str) -> go.Figure:
-    """Line chart of Close price with SMA 20 and SMA 50 overlays."""
+    """Emerald close price line with sky-blue SMA 20 and amber SMA 50 overlays."""
     fig = go.Figure()
 
     if not df.empty:
@@ -64,7 +83,9 @@ def build_close_sma_chart(df: pd.DataFrame, symbol: str) -> go.Figure:
                 y=df["Close"],
                 mode="lines",
                 name="Close (PKR)",
-                line=dict(color=BLUE_CLOSE, width=2.2),
+                line=dict(color=EMERALD, width=2.2),
+                fill="tozeroy",
+                fillcolor=EMERALD_FILL,
                 hovertemplate="<b>%{x|%Y-%m-%d}</b><br>Close: PKR %{y:,.2f}<extra></extra>",
             )
         )
@@ -75,7 +96,7 @@ def build_close_sma_chart(df: pd.DataFrame, symbol: str) -> go.Figure:
                     y=df["SMA_20"],
                     mode="lines",
                     name="SMA 20",
-                    line=dict(color=AMBER_SMA20, width=1.6, dash="solid"),
+                    line=dict(color=SKY_SMA20, width=1.4),
                     hovertemplate="SMA 20: PKR %{y:,.2f}<extra></extra>",
                 )
             )
@@ -86,16 +107,23 @@ def build_close_sma_chart(df: pd.DataFrame, symbol: str) -> go.Figure:
                     y=df["SMA_50"],
                     mode="lines",
                     name="SMA 50",
-                    line=dict(color=PURPLE_SMA50, width=1.6, dash="dash"),
+                    line=dict(color=AMBER_SMA50, width=1.4),
                     hovertemplate="SMA 50: PKR %{y:,.2f}<extra></extra>",
                 )
             )
 
-    return _apply_dark_layout(fig, f"{symbol} — Close Price & Moving Averages", "Price (PKR)", height=390, hide_weekends=True)
+    return _apply_terminal_layout(
+        fig,
+        f"{symbol} price action",
+        "PKR",
+        height=390,
+        hide_weekends=True,
+        show_rangeslider=True,
+    )
 
 
 def build_candlestick_chart(df: pd.DataFrame, symbol: str) -> go.Figure:
-    """Candlestick chart for rows containing real Open, High, Low, and Close."""
+    """Emerald/red OHLC candlestick chart."""
     fig = go.Figure()
 
     valid = df.dropna(subset=["Open", "High", "Low", "Close"]) if not df.empty else pd.DataFrame()
@@ -108,18 +136,18 @@ def build_candlestick_chart(df: pd.DataFrame, symbol: str) -> go.Figure:
                 low=valid["Low"],
                 close=valid["Close"],
                 name=symbol,
-                increasing_line_color=GREEN_UP,
-                increasing_fillcolor=GREEN_UP,
-                decreasing_line_color=RED_DOWN,
-                decreasing_fillcolor=RED_DOWN,
+                increasing_line_color=EMERALD,
+                increasing_fillcolor=EMERALD,
+                decreasing_line_color=LOSS_RED,
+                decreasing_fillcolor=LOSS_RED,
             )
         )
 
-    return _apply_dark_layout(fig, f"{symbol} — Candlestick (OHLC)", "Price (PKR)", height=390, hide_weekends=True)
+    return _apply_terminal_layout(fig, f"{symbol} candlesticks", "PKR", height=320, hide_weekends=True)
 
 
 def build_volume_chart(df: pd.DataFrame, symbol: str) -> go.Figure:
-    """Bar chart of trading volume colored by daily price direction."""
+    """Trading volume bar chart colored by session price direction."""
     fig = go.Figure()
 
     if not df.empty and "Volume" in df.columns:
@@ -127,11 +155,11 @@ def build_volume_chart(df: pd.DataFrame, symbol: str) -> go.Figure:
         for idx in range(len(df)):
             chg = df["Change"].iloc[idx] if "Change" in df.columns else None
             if chg is None or pd.isna(chg) or chg == 0:
-                colors.append("#64748b")
+                colors.append("#4b5c55")
             elif chg > 0:
-                colors.append(GREEN_UP)
+                colors.append("rgba(34, 197, 94, 0.78)")
             else:
-                colors.append(RED_DOWN)
+                colors.append("rgba(239, 68, 68, 0.78)")
 
         fig.add_trace(
             go.Bar(
@@ -143,7 +171,7 @@ def build_volume_chart(df: pd.DataFrame, symbol: str) -> go.Figure:
             )
         )
 
-    return _apply_dark_layout(fig, f"{symbol} — Trading Volume", "Shares", height=270, hide_weekends=True)
+    return _apply_terminal_layout(fig, f"{symbol} trading volume", "Shares", height=320, hide_weekends=True)
 
 
 def build_intraday_chart(df: pd.DataFrame, symbol: str) -> go.Figure:
@@ -157,17 +185,84 @@ def build_intraday_chart(df: pd.DataFrame, symbol: str) -> go.Figure:
                 y=df["Price"],
                 mode="lines",
                 name="Intraday Price (PKR)",
-                line=dict(color=BLUE_CLOSE, width=2.0),
+                line=dict(color=EMERALD, width=2.1),
                 fill="tozeroy",
-                fillcolor="rgba(56, 189, 248, 0.12)",
+                fillcolor=EMERALD_FILL,
                 hovertemplate="<b>%{x|%Y-%m-%d %H:%M PKT}</b><br>Price: PKR %{y:,.2f}<extra></extra>",
             )
         )
 
-    return _apply_dark_layout(
+    return _apply_terminal_layout(
         fig,
-        f"{symbol} — Intraday Price (1D, PKT)",
-        "Price (PKR)",
+        f"{symbol} intraday price (1D, PKT)",
+        "PKR",
         height=390,
         hide_weekends=False,
     )
+
+
+def build_market_performance_chart(series_map: dict[str, pd.DataFrame]) -> go.Figure:
+    """Normalized % change comparison chart across real tracked PSX stocks."""
+    fig = go.Figure()
+
+    for idx, (sym, df) in enumerate(series_map.items()):
+        if df is None or df.empty or len(df) < 2:
+            continue
+        base = float(df["Close"].iloc[0])
+        if base <= 0 or pd.isna(base):
+            continue
+        pct_series = ((df["Close"] - base) / base) * 100.0
+        color = COMPARE_COLORS[idx % len(COMPARE_COLORS)]
+        fig.add_trace(
+            go.Scatter(
+                x=df["Date"],
+                y=pct_series,
+                mode="lines",
+                name=sym,
+                line=dict(color=color, width=1.8),
+                hovertemplate=f"<b>{sym}</b>: %{{y:+.2f}}%<extra></extra>",
+            )
+        )
+
+    fig = _apply_terminal_layout(fig, "Market performance (% change)", "% change", height=300, hide_weekends=True)
+    fig.update_yaxes(ticksuffix="%")
+    return fig
+
+
+def build_market_strength_gauge(advancers: int, decliners: int, unchanged: int) -> go.Figure:
+    """Emerald semicircular market breadth gauge."""
+    total = advancers + decliners + unchanged
+    pct = (advancers / total * 100.0) if total > 0 else 0.0
+
+    if pct >= 60:
+        label = "Moderately bullish" if pct < 75 else "Bullish"
+        bar_color = EMERALD
+    elif pct <= 40:
+        label = "Moderately bearish" if pct > 25 else "Bearish"
+        bar_color = LOSS_RED
+    else:
+        label = "Balanced / neutral"
+        bar_color = AMBER_SMA50
+
+    fig = go.Figure(
+        go.Indicator(
+            mode="gauge+number",
+            value=round(pct),
+            number={"suffix": "%", "font": {"size": 34, "color": TEXT_PRIMARY}},
+            title={"text": f"<span style='color:{bar_color};font-size:13px'>{label}</span>", "font": {"size": 13}},
+            gauge={
+                "axis": {"range": [0, 100], "visible": False},
+                "bar": {"color": bar_color, "thickness": 0.32},
+                "bgcolor": "#1a2520",
+                "borderwidth": 0,
+            },
+        )
+    )
+    fig.update_layout(
+        paper_bgcolor=BG_CARD,
+        plot_bgcolor=BG_CARD,
+        height=205,
+        margin=dict(l=20, r=20, t=22, b=8),
+        font=dict(color=TEXT_PRIMARY),
+    )
+    return fig

@@ -1,45 +1,23 @@
-# Pakistan Stock Exchange (PSX) Stock Dashboard
+# PSX Finance — Market Terminal Dashboard
 
-A Streamlit finance dashboard for tracking Pakistan Stock Exchange (PSX) stocks using real market data only. No prices are invented, simulated, or forward-filled.
+A Streamlit finance terminal for Pakistan Stock Exchange (PSX) stocks built with **real market data only**. No prices are invented, simulated, or forward-filled.
+
+## Data Sources
+
+1. **[`umairsandhu/psx-dps`](https://github.com/umairsandhu/psx-dps)** — unofficial zero-dependency client for the official PSX Data Portal (`dps.psx.com.pk`) with built-in node failover, market-aware caching, and rate limiting. Used for:
+   - Live quotes, market indices (`KSE-100`, `KSE-30`, `ALLSHR`), and market breadth
+   - Secondary EOD history fallback (omits High/Low; never estimated)
+   - Intraday ticks for the `1D` chart
+2. **Yahoo Finance (`yfinance`)** — primary daily historical OHLCV + Adjusted Close source using `.KA` suffixes (`auto_adjust=False`).
+3. **Local CSV cache (`data/stock_data.csv`)** — last successful real fetch, strictly filtered by symbol, with a clear cached-data warning.
 
 ## Features
 
-- **Real data with clear fallback order:**
-  1. **Yahoo Finance (`yfinance`)** — primary source using `.KA` suffixes (`auto_adjust=False` so `Close` and `Adj Close` stay separate).
-  2. **PSX Data Portal (`dps.psx.com.pk`)** — secondary unofficial public EOD endpoint (omits High/Low, so candlestick and Day High/Low are hidden rather than estimated) and intraday ticks for the `1D` chart.
-  3. **Local CSV cache (`data/stock_data.csv`)** — last successful real fetch, strictly filtered by symbol, with a clear cached-data warning.
-- **Data cleaning & indicators (Pandas):** Converts timestamps to `Asia/Karachi`, drops rows with missing `Close`, removes flat holiday rows (`O=H=L=C` with zero/missing volume), deduplicates dates, and calculates `SMA 20` and `SMA 50` on full history before period filtering.
-- **Interactive Plotly dark theme charts:** Close line with SMA 20 & SMA 50, OHLC candlestick, trading volume bars, weekend gap removal via `rangebreaks`, hover tooltips, and zoom.
-- **CSV export:** Download the filtered rows displayed in the data table.
-- **Caching & non-blocking auto-refresh:** Uses `st.cache_data(ttl=...)` and `st.fragment(run_every=...)`.
-
-## Supported Symbols
-
-| Symbol | Company | Yahoo Ticker |
-| --- | --- | --- |
-| `OGDC` | Oil & Gas Development Company Limited | `OGDC.KA` |
-| `HBL` | Habib Bank Limited | `HBL.KA` |
-| `MEBL` | Meezan Bank Limited | `MEBL.KA` |
-| `LUCK` | Lucky Cement Limited | `LUCK.KA` |
-| `PPL` | Pakistan Petroleum Limited | `PPL.KA` |
-| `HUBC` | The Hub Power Company Limited | `HUBC.KA` |
-| `MARI` | Mari Energies Limited | `MARI.KA` |
-
-## Project Structure
-
-```
-psx_stock_dashboard/
-├── app.py                 # layout, sidebar, caching, auto-refresh only
-├── requirements.txt       # minimum tested versions
-├── README.md
-├── data/stock_data.csv    # last successful real fetch, written by the app
-├── utils/
-│   ├── __init__.py
-│   ├── data_fetcher.py    # network calls and CSV cache I/O only
-│   ├── data_processor.py  # cleaning, SMA calculations, metrics (pure Pandas)
-│   └── charts.py          # Plotly dark-theme Figure builders
-└── assets/style.css       # dark navy theme
-```
+- **PSX Finance Market Terminal UI** — obsidian dark & emerald theme with left workspace navigation (`Dashboard`, `Active Stocks`, `Market Overview`, `Watchlist`, `Stock Analysis`).
+- **Live Ticker Strip & KPI Row** — Current price, previous close, daily change, change %, day high, day low (in PKR).
+- **Interactive Plotly Charts** — emerald Close line with SMA 20 (sky blue) & SMA 50 (amber) + zoom range slider, OHLC candlesticks, trading volume bars, Market Performance (`% change` comparison across real tracked stocks), and Market Strength gauge.
+- **Watchlist & Market Movers** — interactive starred watchlist, Top Gainers, Top Losers, Active Stocks table, and Historical OHLCV table with CSV export.
+- **Smart Caching & Auto-Refresh** — `st.cache_data(ttl=...)` and non-blocking `st.fragment(run_every=...)`.
 
 ## Install and Run
 
@@ -51,16 +29,13 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-On Windows (PowerShell):
+## Deploy on Streamlit Community Cloud
 
-```powershell
-cd psx_stock_dashboard
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-streamlit run app.py
-```
+- **Repository:** `maliyaanshabbirahmed-cpu/psx-stock-dashboard`
+- **Branch:** `main`
+- **Main file path:** `app.py`
+- **Python version (Advanced settings):** `3.12`
 
 ## Data Source Disclaimer
 
-Neither Yahoo Finance nor the unofficial PSX Data Portal endpoints (`https://dps.psx.com.pk/timeseries/eod/{SYMBOL}` and `/int/{SYMBOL}`) are guaranteed or licensed real-time feeds, and either can change or become unavailable without notice. Always check PSX's terms of use before public or commercial use.
+Neither Yahoo Finance nor the unofficial PSX Data Portal endpoints read by `psx-dps` are guaranteed or licensed real-time feeds, and either can change or become unavailable without notice. Always check PSX's terms of use before public or commercial use.

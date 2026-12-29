@@ -5,3 +5,4 @@ yfinance>=1.9.0
 requests>=2.34.2
 numpy>=2.6.0
 tzdata>=2026.6
+psx-dps @ git+https://github.com/umairsandhu/psx-dps.git
