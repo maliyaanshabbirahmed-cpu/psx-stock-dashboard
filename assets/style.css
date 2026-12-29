@@ -1,0 +1,172 @@
+/* Dark navy theme for Pakistan Stock Exchange Dashboard */
+
+:root {
+    --bg-primary: #0b1220;
+    --bg-secondary: #111b2e;
+    --bg-card: #152238;
+    --border-subtle: #223554;
+    --text-primary: #e8eef7;
+    --text-secondary: #94a8c7;
+    --accent-blue: #38bdf8;
+    --gain-green: #22c55e;
+    --loss-red: #ef4444;
+    --neutral-gray: #94a3b8;
+}
+
+.stApp {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+}
+
+/* Sidebar */
+section[data-testid="stSidebar"] {
+    background-color: var(--bg-secondary);
+    border-right: 1px solid var(--border-subtle);
+}
+
+section[data-testid="stSidebar"] .stMarkdown,
+section[data-testid="stSidebar"] label {
+    color: var(--text-primary);
+}
+
+/* Header block */
+.psx-header {
+    background: linear-gradient(135deg, #111b2e 0%, #152238 100%);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 1.15rem 1.4rem;
+    margin-bottom: 1rem;
+}
+
+.psx-title {
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0 0 0.2rem 0;
+    letter-spacing: -0.01em;
+}
+
+.psx-subtitle {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--accent-blue);
+    margin: 0 0 0.45rem 0;
+}
+
+.psx-freshness {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+    align-items: center;
+}
+
+.psx-badge {
+    display: inline-block;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.psx-badge-eod {
+    background-color: rgba(56, 189, 248, 0.15);
+    color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.psx-badge-delayed {
+    background-color: rgba(34, 197, 94, 0.15);
+    color: #86efac;
+    border: 1px solid rgba(34, 197, 94, 0.35);
+}
+
+.psx-badge-cached {
+    background-color: rgba(245, 158, 11, 0.15);
+    color: #fcd34d;
+    border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+/* Custom metric cards */
+.metric-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    margin-bottom: 0.65rem;
+    height: 100%;
+}
+
+.metric-label {
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+    margin-bottom: 0.35rem;
+}
+
+.metric-value {
+    font-size: 1.28rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.2;
+}
+
+.metric-value.gain {
+    color: var(--gain-green);
+}
+
+.metric-value.loss {
+    color: var(--loss-red);
+}
+
+.metric-value.neutral {
+    color: var(--neutral-gray);
+}
+
+.metric-sub {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin-top: 0.25rem;
+}
+
+/* Section headings */
+.section-heading {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0.6rem 0 0.4rem 0;
+}
+
+/* Buttons */
+div.stButton > button {
+    background-color: #1d3557;
+    color: var(--text-primary);
+    border: 1px solid #30507a;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+div.stButton > button:hover {
+    background-color: #274775;
+    border-color: var(--accent-blue);
+    color: #ffffff;
+}
+
+div.stDownloadButton > button {
+    background-color: #0f4c5c;
+    color: #e8eef7;
+    border: 1px solid #1e7085;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+div.stDownloadButton > button:hover {
+    background-color: #156276;
+    border-color: var(--accent-blue);
+}
